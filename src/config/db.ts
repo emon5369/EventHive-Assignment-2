@@ -1,7 +1,5 @@
-// pg Pool instance & query helper
 import { Pool } from "pg";
 import config from "./env";
-
 
 const pool = new Pool({
   connectionString: config.databaseUrl,
