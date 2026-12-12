@@ -53,6 +53,7 @@ const initDb = async () => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.error("Error creating tables:", error);
+    throw error;
   } finally {
     client.release();
   }

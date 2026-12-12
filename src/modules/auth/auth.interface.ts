@@ -9,3 +9,5 @@ export interface LoginUserInput {
     email: string;
     password: string;
 }
+
+export type UserRole = "attendee" | "organizer";

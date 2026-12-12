@@ -2,21 +2,21 @@ import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/appError";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config/env";
+import type { UserRole } from "../modules/auth/auth.interface";
 
-type role = "attendee" | "organizer";
 
-const authenticate = (...roles: role[]) => {
+const authenticate = (...roles: UserRole[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
-      throw new AppError(401, "Missing authorization header");
+      return next(new AppError(401, "Missing authorization header"));
     }
 
     const token = authHeader.startsWith("Bearer ")
       ? authHeader.split(" ")[1]
       : authHeader;
     if (!token) {
-      throw new AppError(401, "Missing authorization token");
+      return next(new AppError(401, "Missing token"));
     }
 
     let decoded: JwtPayload;
@@ -28,7 +28,7 @@ const authenticate = (...roles: role[]) => {
 
     if (roles.length && !roles.includes(decoded.role)) {
       return next(
-        new AppError(403, "You do not have permission to access this resource"),
+        new AppError(403, "Access denied: Not authorized for this role"),
       );
     }
 
@@ -36,7 +36,7 @@ const authenticate = (...roles: role[]) => {
       id: decoded.id,
       role: decoded.role,
     };
-    
+
     next();
   };
 };

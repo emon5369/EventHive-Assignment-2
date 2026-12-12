@@ -84,7 +84,8 @@ const loginUser = async (payload: LoginUserInput) => {
   };
 
   const token = jwt.sign(jwtPayload, config.jwtSecret, {
-    expiresIn: config.jwtExpiresIn,
+    // @ts-ignore
+    expiresIn: config.jwtExpiresIn, 
   });
 
   return { token, user };
