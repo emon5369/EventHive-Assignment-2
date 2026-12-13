@@ -10,8 +10,12 @@ const bookTicket = async (
   if (!event_id || !tickets_booked) {
     throw new AppError(
       400,
-      "Event ID, Tickets Booked, and Attendee ID are required for booking a ticket",
+      "Invalid request: Event ID and Tickets Booked are required",
     );
+  }
+
+  if (tickets_booked <= 0) {
+    throw new AppError(400, "Tickets Booked must be a positive number");
   }
 
   if (typeof event_id !== "number" || typeof tickets_booked !== "number") {
