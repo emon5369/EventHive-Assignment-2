@@ -88,6 +88,10 @@ const getBookings = async (attendeeId: number) => {
 };
 
 const cancelBooking = async (bookingId: string, attendeeId: number) => {
+  if (!bookingId || !attendeeId) {
+    throw new AppError(400, "Invalid request: Booking ID and Attendee ID are required");
+  }
+
   const bookingResult = await pool.query(
     `SELECT * FROM bookings WHERE id = $1 AND attendee_id = $2`,
     [bookingId, attendeeId],
@@ -99,7 +103,7 @@ const cancelBooking = async (bookingId: string, attendeeId: number) => {
 
   const booking = bookingResult.rows[0];
   if (booking.attendee_id !== attendeeId) {
-    throw new AppError(403, "You are not authorized to cancel this booking");
+    throw new AppError(403, "Booking belongs to a different user");
   }
 
   if (booking.status === "cancelled") {
@@ -113,15 +117,17 @@ const cancelBooking = async (bookingId: string, attendeeId: number) => {
 
   const currentDate = new Date();
   if (eventResult.rows[0]?.date < currentDate) {
-    throw new AppError(400, "Can't cancel booking for past events");
+    throw new AppError(400, "Event has already passed");
   }
 
-  await pool.query(
+  const cancelResult = await pool.query(
     `
     UPDATE bookings 
     SET status = 'cancelled', 
         updated_at = NOW()
-    WHERE id = $1`,
+    WHERE id = $1
+    RETURNING *
+    `,
     [bookingId],
   );
 
@@ -133,7 +139,7 @@ const cancelBooking = async (bookingId: string, attendeeId: number) => {
     [booking.tickets_booked, booking.event_id],
   );
 
-  return booking;
+  return cancelResult.rows[0];
 };
 
 export const bookingService = {
