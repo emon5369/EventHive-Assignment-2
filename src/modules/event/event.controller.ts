@@ -51,11 +51,11 @@ const deleteEvent = async (req: Request, res: Response) => {
   const eventId = req.params.id;
   const organizerId = req.user?.id;
 
-  const result = await eventService.deleteEventDb(eventId as string, organizerId);
+  await eventService.deleteEventDb(eventId as string, organizerId);
   sendResponse(res, {
     statusCode: 200,
     message: "Event deleted successfully",
-    data: result,
+    data: null,
   });
 }
 
