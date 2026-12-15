@@ -509,11 +509,12 @@ Stores event information and ticket availability.
 - `id`
 - `title`
 - `description`
-- `event_date`
+- `category`
+- `date`
 - `location`
-- `price`
 - `total_seats`
 - `available_seats`
+- `price`
 - `organizer_id`
 - `created_at`
 - `updated_at`
